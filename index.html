@@ -40,6 +40,7 @@
   --romi: #ff9a5a; --romi-soft: #fff0e4;
   --fam: #b06cf0;  --fam-soft: #f4e8ff;
   --nv: #03b85a;   --nv-soft: #e2f7ea;
+  --both: #12a88a; --both-soft: #dcf6ee;
   --red: #e8343f;
   --jp-ink: #ffffff;
   --sat: #6f86ff;
@@ -65,7 +66,7 @@
     --bg: #1f1219; --surface: #2a1822; --surface-2: #321d29; --line: #47283a;
     --fg: #ffe9f1; --muted: #c995ac; --pink: #ff76a8; --pink-2: #ff9cc2; --pink-3: #7a3556; --pink-soft: #46213a; --pink-ink: #2a0d1b;
     --dad: #98a8ff; --dad-soft: #262c52; --mom: #ff7fab; --mom-soft: #4b2236;
-    --romi: #ffb07f; --romi-soft: #4a2c1d; --fam: #cb98ff; --fam-soft: #3a2550; --nv: #4fd98b; --nv-soft: #183a28;
+    --romi: #ffb07f; --romi-soft: #4a2c1d; --fam: #cb98ff; --fam-soft: #3a2550; --nv: #4fd98b; --nv-soft: #183a28; --both: #4fd6b8; --both-soft: #173b33;
     --red: #ff5a63; --jp-ink: #ffffff; --sat: #98a8ff; --head: #c9497c; --bar-ink: #2a0d1b;
     --fixed: #e64980; --fixed-soft: #4a1f30; --var: #8174f0; --var-soft: #2c2752; --var-ink: #b9b0ff;
     --cat-s: 30%; --cat-l: 21%; --cat-l-hover: 25%; --cat-bar-s: 55%; --cat-bar-l: 62%;
@@ -78,7 +79,7 @@
   --bg: #1f1219; --surface: #2a1822; --surface-2: #321d29; --line: #47283a;
   --fg: #ffe9f1; --muted: #c995ac; --pink: #ff76a8; --pink-2: #ff9cc2; --pink-3: #7a3556; --pink-soft: #46213a; --pink-ink: #2a0d1b;
   --dad: #98a8ff; --dad-soft: #262c52; --mom: #ff7fab; --mom-soft: #4b2236;
-  --romi: #ffb07f; --romi-soft: #4a2c1d; --fam: #cb98ff; --fam-soft: #3a2550; --nv: #4fd98b; --nv-soft: #183a28;
+  --romi: #ffb07f; --romi-soft: #4a2c1d; --fam: #cb98ff; --fam-soft: #3a2550; --nv: #4fd98b; --nv-soft: #183a28; --both: #4fd6b8; --both-soft: #173b33;
   --red: #ff5a63; --jp-ink: #ffffff; --sat: #98a8ff; --head: #c9497c; --bar-ink: #2a0d1b;
     --fixed: #e64980; --fixed-soft: #4a1f30; --var: #8174f0; --var-soft: #2c2752; --var-ink: #b9b0ff;
     --cat-s: 30%; --cat-l: 21%; --cat-l-hover: 25%; --cat-bar-s: 55%; --cat-bar-l: 62%;
@@ -156,6 +157,22 @@ main.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr
 /* 한 주 = 7칸 격자. 칸 배경은 모든 줄을 덮고, 여러 날 일정 막대는 칸을 가로질러 이어진다. */
 .week { --rowh: 20px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 4px; min-height: 100px; }
 .cellbg { grid-row: 1 / -1; border: 1.5px solid transparent; border-radius: 16px; background: var(--surface-2); padding: 0; min-width: 0; transition: background .12s, border-color .12s; z-index: 0; }
+.cellbg.offboth { background: var(--both-soft); }
+.cellbg.offboth.sel { background: var(--both-soft); }
+.offtag { font-size: 10px; font-weight: 800; line-height: 1.3; padding: 1px 6px; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.offtag.both { background: var(--both); color: #fff; }
+.offtag.dad { background: var(--dad-soft); color: var(--dad); box-shadow: inset 0 0 0 1.5px var(--dad); }
+.offtag.mom { background: var(--mom-soft); color: var(--mom); box-shadow: inset 0 0 0 1.5px var(--mom); }
+.cal-head .offcnt { color: var(--both); background: var(--both-soft); }
+.cal-head .offcnt + .cnt { margin-left: 6px; }
+.offcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+.offrow { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; }
+.offrow b { color: var(--c); }
+.offrow .st { font-weight: 800; color: var(--muted); }
+.offrow.off { background: var(--cs); border-color: var(--c); }
+.offrow.off .st { color: var(--c); }
+.offrow small { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.offrow small.basis { font-size: 10.5px; opacity: .8; }
 .cellbg.blank { background: transparent; pointer-events: none; }
 .cellbg:hover { background: var(--pink-soft); }
 .cellbg.sel { background: var(--surface); border-color: var(--pink); box-shadow: 0 8px 18px -10px rgba(255, 92, 151, .7); }
@@ -584,7 +601,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     "2027-01-01":"신정","2027-02-06":"설날 연휴","2027-02-07":"설날","2027-02-08":"설날 연휴","2027-02-09":"대체공휴일","2027-03-01":"삼일절",
     "2027-05-05":"어린이날","2027-05-13":"부처님오신날","2027-06-06":"현충일","2027-07-17":"제헌절","2027-08-15":"광복절","2027-08-16":"대체공휴일",
     "2027-09-14":"추석 연휴","2027-09-15":"추석","2027-09-16":"추석 연휴","2027-10-03":"개천절","2027-10-04":"대체공휴일",
-    "2027-10-09":"한글날","2027-10-11":"대체공휴일","2027-12-25":"성탄절","2027-12-27":"대체공휴일"
+    "2027-10-09":"한글날","2027-10-11":"대체공휴일","2027-12-25":"성탄절","2027-12-27":"대체공휴일",
+    // 2028년은 회사 달력에서 확인된 날만 (나머지는 아직)
+    "2028-01-01":"신정","2028-01-26":"설날 연휴","2028-01-27":"설날","2028-01-28":"설날 연휴","2028-03-01":"삼일절"
   };
   const JP = {
     "2025-01-01":"설날(元日)","2025-01-13":"성인의 날","2025-02-11":"건국기념일","2025-02-23":"천황탄생일","2025-02-24":"대체휴일","2025-03-20":"춘분",
@@ -662,7 +681,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     month: now.getMonth() + 1,   // 왼쪽(첫 번째) 달
     sel: TODAY,
     show: load("rom.show", { dad: true, mom: true, romi: true }),
-    hol: { nv: true, ...load("rom.hol", { kr: true, jp: true }) },
+    hol: { nv: true, off: true, ...load("rom.hol", { kr: true, jp: true }) },
     events: [],
     naver: [],          // 네이버 캘린더 일정 (보기 전용, 서버에서 날짜별로 펼친 것)
     nvInfo: null,       // 네이버 연동 상태 (/api/naver)
@@ -719,6 +738,76 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     if (state.hol.jp && JP[k]) h.push({ n: JP[k], c: "jp" });
     return h;
   }
+  // ---------- 회사 쉬는 날 (아빠·엄마 비교) ----------
+  // 회사 달력이 있는 기간은 그 달력대로, 그 밖은 '주말 + 한국 공휴일'로 본다.
+  // off: 평일인데 쉬는 날, work: 공휴일인데 출근하는 날, note: 그날 회사 메모
+  const WORK_CAL = {
+    mom: {
+      from: "2026-12-01", to: "2028-03-31", src: "회사 달력 (26년 12월~28년 3월)",
+      off: {
+        "2026-12-25": "성탄절", "2027-01-01": "신정", "2027-02-08": "설날 연휴", "2027-02-09": "설날 대체공휴일", "2027-03-01": "3·1절",
+        "2027-05-03": "노동절 대체공휴일", "2027-05-04": "대체휴일 (5/13 대신)", "2027-05-05": "어린이날",
+        "2027-07-19": "제헌절 대체공휴일", "2027-08-16": "광복절 대체공휴일",
+        "2027-09-14": "추석 연휴", "2027-09-15": "추석", "2027-09-16": "추석 연휴", "2027-09-17": "대체휴일 (10/4 대신)",
+        "2027-10-11": "한글날 대체공휴일", "2027-12-27": "성탄절 대체공휴일",
+        "2028-01-26": "설날 연휴", "2028-01-27": "설날", "2028-01-28": "설날 연휴", "2028-03-01": "3·1절",
+      },
+      work: { "2027-05-13": "부처님오신날이지만 출근 (5/4에 쉼)", "2027-10-04": "개천절 대체공휴일이지만 출근 (9/17에 쉼)" },
+      note: { "2027-10-16": "체육대회" },
+    },
+    // 웅: 일본 공휴일 기준 회사 달력 (2026년도·2027년도). 이름이 없으면 일본 공휴일 이름을 쓴다.
+    dad: {
+      from: "2026-04-01", to: "2028-03-31", src: "회사 달력 (26년 4월~28년 3월)",
+      off: Object.fromEntries([
+        "2026-04-29", "2026-05-04", "2026-05-05", "2026-05-06", "2026-07-20", "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23",
+        "2026-10-12", "2026-11-03", "2026-11-23", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-04", "2027-01-11",
+        "2027-02-11", "2027-02-23", "2027-03-22",
+        "2027-04-29", "2027-05-03", "2027-05-04", "2027-05-05", "2027-07-19", "2027-08-11", "2027-09-20", "2027-09-23",
+        "2027-10-11", "2027-11-03", "2027-11-23", "2027-12-29", "2027-12-30", "2027-12-31", "2028-01-03", "2028-01-04",
+        "2028-01-10", "2028-02-11", "2028-02-23", "2028-03-20",
+      ].map(k => [k, ""])),
+      work: {},
+      // 달력에 네모로 표시된 평일 (営業일로 세어져 있음)
+      note: Object.fromEntries(["2026-08-10", "2026-08-12", "2026-08-13", "2026-08-14", "2027-08-12", "2027-08-13", "2027-08-16", "2027-08-17"]
+        .map(k => [k, "달력 네모 표시일"])),
+    },
+  };
+  const JP_NAME = { "2026-05-06": "대체휴일", "2026-09-22": "국민의 휴일", "2026-12-30": "연말 휴무", "2026-12-31": "연말 휴무",
+    "2027-01-04": "연초 휴무", "2027-12-29": "연말 휴무", "2027-12-30": "연말 휴무", "2027-12-31": "연말 휴무",
+    "2028-01-01": "설날(元日)", "2028-01-03": "연초 휴무", "2028-01-04": "연초 휴무", "2028-01-10": "성인의 날", "2028-02-11": "건국기념일",
+    "2028-02-23": "천황탄생일", "2028-03-20": "춘분" };
+  // { off: 쉬는지, why: 이유, cal: 회사 달력 기준인지 }
+  function offInfo(who, k) {
+    const c = WORK_CAL[who], wd = dow(idx(k)), weekend = wd === 0 || wd === 6;
+    if (c && k >= c.from && k <= c.to) {
+      if (c.work[k]) return { off: false, why: c.work[k], cal: true };
+      if (k in c.off) return { off: true, why: c.off[k] || JP_NAME[k] || (JP[k] ? "일본 " + JP[k] : "회사 휴일"), cal: true };
+      return { off: weekend, why: weekend ? "주말" : "", cal: true, note: c.note[k] };
+    }
+    if (weekend) return { off: true, why: "주말", cal: false };
+    if (KR[k]) return { off: true, why: KR[k], cal: false };
+    return { off: false, why: "", cal: false };
+  }
+  // 평일인데 누군가 쉬면 표시: both / dad / mom / null
+  function offKind(k) {
+    const wd = dow(idx(k));
+    if (wd === 0 || wd === 6) return null;
+    const d = offInfo("dad", k).off, m = offInfo("mom", k).off;
+    return d && m ? "both" : d ? "dad" : m ? "mom" : null;
+  }
+  const offLabel = kind => kind === "both" ? "같이 쉼" : `${P[kind].name}만 쉼`;
+  // 날짜 칸: 아빠·엄마 각각 쉬는지/출근인지
+  function offCompare(k) {
+    return el("div", { class: "offcmp" }, ["dad", "mom"].map(w => {
+      const o = offInfo(w, k);
+      const why = o.why && o.why !== "주말" ? o.why : "";
+      return el("div", { class: "offrow" + (o.off ? " off" : ""), style: `--c:${P[w].c};--cs:${P[w].cs}` },
+        el("b", {}, P[w].name),
+        el("span", { class: "st" }, o.off ? "쉬는 날" : "출근"),
+        why || o.note ? el("small", {}, [why, o.note].filter(Boolean).join(" · ")) : null,
+        !WORK_CAL[w] || !o.cal ? el("small", { class: "basis" }, "주말·공휴일 기준") : null);
+    }));
+  }
   const inShown = k => {
     const [y, m] = k.split("-").map(Number);
     const [y2, m2] = addMonth(state.year, state.month, 1);
@@ -733,6 +822,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
       el("span", { class: "sep", "aria-hidden": "true" }),
       el("button", { class: "chip", "aria-pressed": String(!!state.hol.kr), style: "--c:var(--red)", onclick: toggle(state.hol, "kr", "rom.hol") }, el("span", { class: "dot" }), "한국 공휴일"),
       el("button", { class: "chip", "aria-pressed": String(!!state.hol.jp), style: "--c:var(--red)", onclick: toggle(state.hol, "jp", "rom.hol") }, el("span", { class: "dot" }), "일본 공휴일"),
+      el("button", { class: "chip", "aria-pressed": String(!!state.hol.off), style: "--c:var(--both)", title: "아빠·엄마 회사 쉬는 날 비교", onclick: toggle(state.hol, "off", "rom.hol") }, el("span", { class: "dot" }), "쉬는 날 비교"),
       state.nvInfo && state.nvInfo.configured
         ? el("button", { class: "chip", "aria-pressed": String(!!state.hol.nv), style: "--c:var(--nv)", onclick: toggle(state.hol, "nv", "rom.hol") }, el("span", { class: "dot" }), "네이버")
         : null,
@@ -797,7 +887,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         const nAll = singles.length + segs.filter(g => g.cs <= d && g.ce >= d).length;
         const label = `${month}월 ${date.getUTCDate()}일 ${WD[wd]}요일` + (hols.length ? `, ${hols.map(h => h.n).join(", ")}` : "") + (nAll ? `, 일정 ${nAll}개` : "");
         kids.push(el("button", {
-          class: "cellbg" + (k === state.sel ? " sel" : ""), style: `grid-column:${i + 1}`, "aria-label": label,
+          class: "cellbg" + (k === state.sel ? " sel" : "") + (state.hol.off && offKind(k) === "both" ? " offboth" : ""), style: `grid-column:${i + 1}`,
+          "aria-label": label + (state.hol.off && offKind(k) ? `, ${offLabel(offKind(k))}` : ""),
           onclick: () => { state.sel = k; renderAll(); },
         }));
         const hcls = ["head", wd === 0 && "sun", wd === 6 && "sat", k === TODAY && "today",
@@ -805,6 +896,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         kids.push(el("div", { class: hcls, style: `grid-column:${i + 1}`, "aria-hidden": "true" },
           el("span", { class: "num" }, String(date.getUTCDate())),
           hols.map(h => el("span", { class: `hol ${h.c}`, title: h.n }, h.n)),
+          state.hol.off && offKind(k) ? el("span", { class: `offtag ${offKind(k)}` }, offLabel(offKind(k))) : null,
           singles.length ? el("span", { class: "dots" }, singles.slice(0, 4).map(({ ev }) => el("i", { style: `--c:${evColor(ev).c}` }))) : null));
         let r = 0;
         for (const { ev } of singles) {
@@ -828,6 +920,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
       el("div", { class: "cal-head" },
         el("h2", {}, `${month}월`),
         el("span", { class: "yr" }, String(year)),
+        (() => {
+          if (!state.hol.off) return null;
+          let n = 0;
+          for (let d = first; d <= last; d++) if (offKind(str(d)) === "both") n++;
+          return n ? el("span", { class: "cnt offcnt", title: "평일인데 둘 다 쉬는 날" }, `같이 쉬는 평일 ${n}`) : null;
+        })(),
         spans.length ? el("span", { class: "cnt" }, `일정 ${spans.length}`) : null),
       el("div", { class: "dow", "aria-hidden": "true" }, WD.map(w => el("div", {}, w))),
       el("div", { class: "grid" }, weeks),
@@ -860,6 +958,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
       el("div", { class: "date" }, el("h3", {}, `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${WD[dow(i)]}요일`), el("span", { class: "rel" }, rel)),
       el("div", { class: "yr" }, `${d.getUTCFullYear()}년`),
       hols.length ? el("div", { class: "hols" }, hols.map(h => el("span", { class: h.c }, (h.c === "jp" ? "JP " : "") + h.n))) : null,
+      state.hol.off ? offCompare(k) : null,
       body,
       state.canWrite ? el("button", { class: "addday", onclick: () => openEditor(null, k) }, `+ ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일에 일정 추가`) : null,
       state.canWrite ? daySpendSection(k) : null,
