@@ -19,7 +19,7 @@ const PORT = Number(process.env.PORT) || 5178;
 http.createServer(async (req, res) => {
   const path = req.url.split("?")[0];
   if (routes[path]) return routes[path](req, res);
-  if (req.url === "/" || req.url.startsWith("/?") || req.url === "/index.html") {
+  if (req.url === "/" || req.url.startsWith("/?") || req.url === "/index.html" || path === "/talk") {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.end(await readFile(new URL("./index.html", import.meta.url)));
   }

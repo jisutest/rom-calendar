@@ -214,6 +214,48 @@ body.chat-on { overflow: hidden; }
 .chat-who { background: var(--q-bg); }
 .chat-who-btns .pick { height: 40px; font-size: 14px; }
 @media (max-width: 600px) { .chat-panel { border-radius: 0; } }
+/* /talk 바로가기: 뒤의 메인 화면을 가린다 */
+body.talk-only .chat-wrap { background: #ececef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.talk-only .chat-wrap { background: #121214; } }
+:root[data-theme="dark"] body.talk-only .chat-wrap { background: #121214; }
+body.talk-only > *:not(.chat-wrap):not(#modalRoot) { visibility: hidden; }
+/* 롬톡은 항상 브라우저 창 전체를 채운다 (가운데 작은 팝업 X) */
+.chat-wrap { display: flex; }
+.chat-panel, .chat-wrap.xl .chat-panel { width: 100%; height: 100%; max-width: none; border-radius: 0; box-shadow: none; }
+/* 롬톡 글꼴: 기기 기본 글꼴 (잘 보이게) */
+.chat-panel, .chat-panel * { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+.chat-bubble, .chat-row.mine .chat-bubble, .chat-row:not(.mine) .chat-bubble { font-size: 13px; }
+.chat-name { font-size: 11px; }
+.chat-meta, .chat-row:not(.mine) .chat-meta { font-size: 10.5px; }
+.chat-input { font-size: 13px; }
+/* 아이폰은 입력칸 글자가 16px보다 작으면 화면이 확대돼서, 터치 기기에서만 16px */
+@media (pointer: coarse) { .chat-input { font-size: 16px; } }
+.chat-xlbox { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--q-muted); cursor: pointer; user-select: none; }
+.chat-xlbox input { width: 14px; height: 14px; margin: 0; accent-color: #6b6b72; }
+/* ----- 엑셀 보기 ----- */
+.chat-wrap.xl .chat-panel { --q-bg: #ffffff; --q-bg2: #f3f3f3; --q-fg: #1f1f1f; --q-muted: #6d6d6d; --q-line: #d4d4d4; border-radius: 0; }
+.chat-wrap.xl .chat-panel, .chat-wrap.xl .chat-panel * { font-family: "Malgun Gothic", "맑은 고딕", Calibri, "Segoe UI", "Apple SD Gothic Neo", sans-serif; }
+.chat-wrap.xl .chat-head { background: #1e6b41; color: #fff; border-bottom: 0; }
+.chat-wrap.xl .chat-x, .chat-wrap.xl .chat-title small, .chat-wrap.xl .chat-xlbox { color: rgba(255,255,255,.85); }
+.chat-wrap.xl .chat-title b { font-size: 13.5px; font-weight: 600; }
+.chat-wrap.xl .chat-me { color: #fff; border-color: rgba(255,255,255,.45); }
+.chat-wrap.xl .chat-xlbox input { accent-color: #fff; }
+.chat-wrap.xl .chat-list { padding: 0; background: #fff; }
+.xl-sheet { display: flex; flex-direction: column; min-width: 100%; font-size: 13px; color: #1f1f1f; }
+.xl-row { display: grid; grid-template-columns: 34px 52px 46px 44px minmax(0, 1fr); min-height: 24px; }
+.xl-rn, .xl-c { border-right: 1px solid #e1e1e1; border-bottom: 1px solid #e1e1e1; padding: 3px 6px; line-height: 1.45; min-width: 0; }
+.xl-rn { background: #f3f3f3; color: #666; font-size: 11.5px; text-align: center; padding-inline: 2px; }
+.xl-cols { position: sticky; top: 0; z-index: 1; }
+.xl-cols .xl-c, .xl-cols .xl-rn { background: #f3f3f3; color: #666; font-size: 11.5px; text-align: center; }
+.xl-th .xl-c { font-weight: 700; background: #fafafa; }
+.xl-c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xl-c.xl-txt { white-space: pre-wrap; word-break: break-word; overflow: visible; }
+.xl-sending { color: #999; }
+.xl-link { border: 0; background: none; padding: 0; color: #1a5fb4; text-decoration: underline; font-size: inherit; }
+.xl-sheet .chat-del { margin-left: 6px; font-size: 11px; }
+.chat-wrap.xl .chat-bar { background: #f3f3f3; }
+.chat-wrap.xl .chat-input { border-radius: 0; background: #fff; }
+.chat-wrap.xl .chat-send, .chat-wrap.xl .chat-cam { border-radius: 2px; }
 .install-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; line-height: 1.6; }
 .install-steps .k { display: inline-block; padding: 0 8px; border-radius: 8px; background: var(--pink-soft); color: var(--pink); font-weight: 700; }
 
@@ -2481,6 +2523,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         loadNaver(); loadChat();
         setStatus(`가족 일정 ${state.events.length}개 · 고정비 ${state.fixed.length}개 · 지출 ${state.expenses.length}건 · ${pad(t.getHours())}:${pad(t.getMinutes())} 기준 · 가족이 바꾼 내용은 잠시 뒤 자동으로 보여요`);
         renderAll();
+        if (TALK_MODE && !chat.opened) { chat.opened = true; openChat(); } // /talk 링크로 들어오면 롬톡만 바로
       } catch (e) {
         if (e.status === 401) logout();
         else setStatus(e.status ? e.message : "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.", true);
@@ -2576,6 +2619,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
   // 롬톡: 아빠·엄마가 글과 사진을 주고받는 메신저 (/api/chat)
   // =====================================================================
   const chat = { list: [], sig: "", open: false, timer: null, photos: new Map(), root: null, pending: [] };
+  const PAGE_TITLE = document.title;
+  // 바로가기 링크: /talk (또는 ?talk) 로 열면 메인 화면 없이 롬톡만 띄운다
+  const TALK_MODE = /^\/talk\/?$/.test(location.pathname) || /[?&]talk(=|&|$)/.test(location.search);
+  if (TALK_MODE) { document.body.classList.add("talk-only"); document.title = load("rom.chatXl", false) ? "업무정리.xlsx" : "롬톡"; }
   const ME_KEY = "rom.me", SEEN_KEY = "rom.chatSeen";
   const chatMe = () => { const m = load(ME_KEY, "") || chat.meMem; return P[m] ? m : ""; };
 
@@ -2644,15 +2691,49 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     chat.root.append(v);
   }
 
+  // 엑셀 보기: 메시지를 표(행 번호 + A~D 열)처럼 보여 준다. 사진은 [그림] 글자로만.
+  const XL_KEY = "rom.chatXl";
+  chat.xl = !!load(XL_KEY, false);
+  function renderChatSheet(box, items, me, nearBottom) {
+    const cell = (t, cls) => el("div", { class: "xl-c" + (cls ? " " + cls : "") }, t);
+    const rows = [
+      el("div", { class: "xl-row xl-cols" }, el("div", { class: "xl-rn" }), ["A", "B", "C", "D"].map(c => cell(c))),
+      el("div", { class: "xl-row xl-th" }, el("div", { class: "xl-rn" }, "1"), cell("날짜"), cell("시간"), cell("담당"), cell("내용")),
+    ];
+    items.forEach((m, i) => {
+      const d = new Date(m.at), p = P[m.who];
+      const content = [];
+      if (m.photo || m.local) {
+        const link = el("button", { type: "button", class: "xl-link" }, "[그림]");
+        if (m.local) link.onclick = () => openPhotoViewer(m.local);
+        else link.onclick = () => photoURL(m.photo).then(openPhotoViewer).catch(() => window.alert("그림을 불러오지 못했어요."));
+        content.push(link, m.text ? " " : null);
+      }
+      if (m.text) content.push(m.text);
+      if (m.who === me && !m.sending) content.push(el("button", { type: "button", class: "chat-del", "aria-label": "이 줄 지우기", onclick: () => deleteChat(m) }, "삭제"));
+      rows.push(el("div", { class: "xl-row" + (m.sending ? " xl-sending" : "") },
+        el("div", { class: "xl-rn" }, String(i + 2)),
+        cell(`${pad(d.getMonth() + 1)}-${pad(d.getDate())}`), cell(`${pad(d.getHours())}:${pad(d.getMinutes())}`),
+        cell(p.name), cell(content, "xl-txt")));
+    });
+    // 빈 줄을 채워 진짜 표처럼
+    for (let n = items.length + 2; n < Math.max(items.length + 6, 28); n++)
+      rows.push(el("div", { class: "xl-row" }, el("div", { class: "xl-rn" }, String(n)), cell(""), cell(""), cell(""), cell("")));
+    box.replaceChildren(el("div", { class: "xl-sheet" }, rows));
+    const lastRow = box.querySelectorAll(".xl-row")[items.length + 1];
+    if ((nearBottom || chat.forceBottom) && lastRow) { box.scrollTop = Math.max(0, lastRow.offsetTop - box.clientHeight + lastRow.offsetHeight + 60); chat.forceBottom = false; }
+  }
+
   function renderChatList() {
     if (!chat.root) return;
     const box = chat.root.querySelector(".chat-list");
     const items = chat.list.concat(chat.pending);
-    const sig = items.map(m => m.id + (m.sending ? "s" : "")).join(",") + "|" + chatMe();
+    const sig = items.map(m => m.id + (m.sending ? "s" : "")).join(",") + "|" + chatMe() + "|" + (chat.xl ? "x" : "");
     if (sig === chat.sig) return;
     chat.sig = sig;
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
     const me = chatMe();
+    if (chat.xl) { renderChatSheet(box, items, me, nearBottom); return; }
     const kids = [];
     let lastDay = "", lastWho = "", lastAt = 0;
     if (!items.length) kids.push(el("div", { class: "chat-empty" }, el("div", { class: "big" }, "💬"), "아직 대화가 없어요.", el("br"), "첫 메시지나 로미 사진을 보내 볼까요?"));
@@ -2726,33 +2807,66 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     const submit = () => { const t = text.value.trim(); if (!t) return; text.value = ""; grow(); sendChat({ text: t }); text.focus(); };
     text.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer: fine)").matches) { e.preventDefault(); submit(); } });
     const file = el("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
-    file.addEventListener("change", async () => {
-      const files = [...file.files].slice(0, 10); file.value = "";
-      for (const f of files) {
+    const sendFiles = async files => {
+      if (!chatMe()) return;
+      for (const f of files.slice(0, 10)) {
         try { const s = await shrinkPhoto(f); await sendChat({ photo: s.data, w: s.w, h: s.h }, s.data); }
         catch { window.alert("이 사진은 올릴 수 없어요. 다른 사진으로 해 볼까요?"); }
       }
-    });
+    };
+    file.addEventListener("change", () => { const files = [...file.files]; file.value = ""; sendFiles(files); });
+    // 캡처 화면을 복사해서 Ctrl+V(붙여넣기)하면 바로 사진으로 보낸다. 글자는 평소처럼 붙여넣기.
+    const onPaste = e => {
+      const imgs = [...(e.clipboardData && e.clipboardData.items || [])].filter(it => it.kind === "file" && it.type.startsWith("image/")).map(it => it.getAsFile()).filter(Boolean);
+      if (!imgs.length) return;
+      e.preventDefault();
+      sendFiles(imgs);
+    };
     const whoBtn = el("button", { type: "button", class: "chat-me", onclick: () => pickMe(() => { updateWho(); renderChatList(); }) });
     const updateWho = () => { const p = P[chatMe()]; whoBtn.replaceChildren(p ? `나: ${p.name} ▾` : "이름 고르기"); };
     updateWho();
     const close = () => {
       chat.open = false; clearInterval(chat.timer); chat.root.remove(); chat.root = null;
       document.removeEventListener("keydown", onKey); document.body.classList.remove("chat-on"); updateChatBadge();
+      document.title = PAGE_TITLE;
+      // /talk로 들어왔다가 닫으면 평소 롬데이즈 화면으로
+      if (document.body.classList.contains("talk-only")) { document.body.classList.remove("talk-only"); try { history.replaceState(null, "", "/"); } catch {} }
     };
     const onKey = e => { if (e.key === "Escape") { const v = chat.root && chat.root.querySelector(".photoview"); if (v) v.remove(); else close(); } };
     document.addEventListener("keydown", onKey);
-    chat.root = el("div", { class: "chat-wrap", role: "dialog", "aria-modal": "true", "aria-label": "롬톡", onclick: e => { if (e.target === chat.root) close(); } },
+    const titleB = el("b"), titleS = el("small");
+    const setTitle = () => {
+      titleB.textContent = chat.xl ? "업무정리.xlsx" : "롬톡";
+      titleS.textContent = chat.xl ? "Sheet1" : PEOPLE.filter(p => p.id !== "romi").map(p => p.name).join(" · ");
+      text.placeholder = chat.xl ? "fx" : "메시지 (캡처는 Ctrl+V로 붙여넣기)";
+      document.title = chat.xl ? "업무정리.xlsx" : "롬톡"; // 브라우저 탭 이름도 티 안 나게
+    };
+    const xlBox = el("input", { type: "checkbox", checked: chat.xl, "aria-label": "엑셀 보기" });
+    xlBox.addEventListener("change", () => {
+      chat.xl = xlBox.checked; save(XL_KEY, chat.xl);
+      chat.root.classList.toggle("xl", chat.xl); setTitle(); chat.sig = ""; chat.forceBottom = true; renderChatList();
+    });
+    chat.root = el("div", { class: "chat-wrap" + (chat.xl ? " xl" : ""), role: "dialog", "aria-modal": "true", "aria-label": "롬톡", onclick: e => { if (e.target === chat.root) close(); } },
       el("div", { class: "chat-panel" },
         el("div", { class: "chat-head" },
           el("button", { type: "button", class: "chat-x", "aria-label": "롬톡 닫기", onclick: close }, "‹"),
-          el("div", { class: "chat-title" }, el("b", {}, "롬톡"), el("small", {}, PEOPLE.filter(p => p.id !== "romi").map(p => p.name).join(" · "))),
+          el("div", { class: "chat-title" }, titleB, titleS),
+          el("label", { class: "chat-xlbox", title: "엑셀 표처럼 보기" }, xlBox, "엑셀"),
           whoBtn),
         list,
         el("form", { class: "chat-bar", onsubmit: e => { e.preventDefault(); submit(); } },
           el("button", { type: "button", class: "chat-cam", "aria-label": "사진 보내기", onclick: () => file.click() }, "＋"),
           file, text,
           el("button", { type: "submit", class: "chat-send" }, "보내기"))));
+    setTitle();
+    chat.root.addEventListener("paste", onPaste);
+    // 사진 파일을 끌어다 놓아도 보낸다
+    chat.root.addEventListener("dragover", e => { if ([...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+    chat.root.addEventListener("drop", e => {
+      const imgs = [...e.dataTransfer.files].filter(f => f.type.startsWith("image/"));
+      if (!imgs.length) return;
+      e.preventDefault(); sendFiles(imgs);
+    });
     document.body.append(chat.root); document.body.classList.add("chat-on");
     renderChatList(); markSeen();
     loadChat();

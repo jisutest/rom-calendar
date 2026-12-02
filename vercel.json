@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/talk", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/sw.js",
