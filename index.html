@@ -152,6 +152,9 @@ body.chat-on { overflow: hidden; }
 .chat-bubble.has-photo { padding: 4px; }
 .chat-bubble.has-photo .chat-text { padding: 6px 8px 4px; }
 .chat-text { white-space: pre-wrap; word-break: break-word; }
+.chat-link { color: #1a5fb4; text-decoration: underline; word-break: break-all; }
+@media (prefers-color-scheme: dark) { .chat-link { color: #8ab4f8; } }
+.chat-link:hover { opacity: .8; }
 .chat-photo { display: block; width: min(240px, 62vw); max-height: 340px; object-fit: cover; border-radius: 14px; background: var(--surface-2); cursor: zoom-in; }
 .chat-photo.broken { min-height: 60px; }
 .chat-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 10.5px; color: var(--muted); white-space: nowrap; gap: 2px; }
@@ -2691,6 +2694,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     chat.root.append(v);
   }
 
+  // 글 속 주소(https://…, www.…)를 눌러서 열 수 있는 링크로 바꾼다.
+  function linkify(text) {
+    const out = [];
+    const re = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+)/gi;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+      let url = m[0];
+      const trail = url.match(/[.,!?;:)\]}'"…]+$/);
+      if (trail && !(trail[0].startsWith(")") && url.includes("("))) url = url.slice(0, -trail[0].length);
+      if (!url) continue;
+      if (m.index > last) out.push(document.createTextNode(text.slice(last, m.index)));
+      const href = /^https?:/i.test(url) ? url : "https://" + url;
+      out.push(el("a", { href, target: "_blank", rel: "noopener noreferrer", class: "chat-link" }, url));
+      last = m.index + url.length;
+      re.lastIndex = last;
+    }
+    if (last < text.length) out.push(document.createTextNode(text.slice(last)));
+    return out;
+  }
+
   // 엑셀 보기: 메시지를 표(행 번호 + A~D 열)처럼 보여 준다. 사진은 [그림] 글자로만.
   const XL_KEY = "rom.chatXl";
   chat.xl = !!load(XL_KEY, false);
@@ -2709,7 +2732,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         else link.onclick = () => photoURL(m.photo).then(openPhotoViewer).catch(() => window.alert("그림을 불러오지 못했어요."));
         content.push(link, m.text ? " " : null);
       }
-      if (m.text) content.push(m.text);
+      if (m.text) content.push(...linkify(m.text));
       if (m.who === me && !m.sending) content.push(el("button", { type: "button", class: "chat-del", "aria-label": "이 줄 지우기", onclick: () => deleteChat(m) }, "삭제"));
       rows.push(el("div", { class: "xl-row" + (m.sending ? " xl-sending" : "") },
         el("div", { class: "xl-rn" }, String(i + 2)),
@@ -2751,7 +2774,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         else photoURL(m.photo).then(u => { img.src = u; img.onclick = () => openPhotoViewer(u); }).catch(() => { img.alt = "사진을 불러오지 못했어요"; img.classList.add("broken"); });
         bubbleKids.push(img);
       }
-      if (m.text) bubbleKids.push(el("div", { class: "chat-text" }, m.text));
+      if (m.text) bubbleKids.push(el("div", { class: "chat-text" }, linkify(m.text)));
       const row = el("div", { class: "chat-row" + (mine ? " mine" : "") + (cont ? " cont" : ""), style: `--c:${p.c};--cs:${p.cs}` },
         !cont ? el("div", { class: "chat-name" }, p.name) : null,
         el("div", { class: "chat-line" },
