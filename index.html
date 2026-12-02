@@ -122,6 +122,57 @@ header.top {
 .textbtn:hover { background: rgba(255,255,255,.2); }
 .installbtn { height: 30px; padding: 0 12px; border-radius: 999px; border: 0; background: #fff; color: var(--pink); font-family: var(--f-display); font-size: 14px; box-shadow: 0 2px 0 rgba(180, 30, 90, .2); }
 .installbtn:hover { transform: translateY(-1px); }
+.chatbtn { position: relative; height: 30px; padding: 0 13px; border-radius: 999px; border: 0; background: #fff; color: var(--pink); font-family: var(--f-display); font-size: 14px; box-shadow: 0 2px 0 rgba(180, 30, 90, .2); }
+.chatbtn:hover { transform: translateY(-1px); }
+.chatbtn .badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-family: var(--f-body, inherit); font-size: 11.5px; font-weight: 800; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+body.chat-on { overflow: hidden; }
+.chat-wrap { position: fixed; inset: 0; z-index: 60; background: rgba(60, 20, 40, .38); display: grid; place-items: center; }
+.chat-panel { position: relative; width: min(520px, 100%); height: min(86vh, 820px); display: flex; flex-direction: column; background: var(--bg); border-radius: 24px; overflow: hidden; box-shadow: 0 20px 50px -18px rgba(120, 20, 70, .55); }
+@media (max-width: 600px) { .chat-panel { width: 100%; height: 100%; border-radius: 0; } .chat-wrap { place-items: stretch; } }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; background: var(--head, var(--pink)); color: #fff; }
+.chat-x { width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: #fff; font-size: 26px; line-height: 1; padding: 0 0 3px; }
+.chat-title { display: flex; flex-direction: column; line-height: 1.2; flex: 1; min-width: 0; }
+.chat-title b { font-family: var(--f-display); font-size: 19px; font-weight: 400; }
+.chat-title small { font-size: 12px; opacity: .85; }
+.chat-me { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: #fff; color: var(--pink); font-weight: 800; font-size: 12.5px; }
+.chat-list { flex: 1; overflow-y: auto; padding: 12px 12px 6px; display: flex; flex-direction: column; gap: 3px; overscroll-behavior: contain; background: var(--surface-2); }
+.chat-empty { margin: auto; text-align: center; color: var(--muted); line-height: 1.7; font-size: 14px; }
+.chat-empty .big { font-size: 40px; }
+.chat-day { display: flex; justify-content: center; margin: 12px 0 6px; }
+.chat-day span { font-size: 11.5px; color: var(--muted); background: var(--surface); padding: 3px 12px; border-radius: 999px; }
+.chat-row { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; max-width: 100%; }
+.chat-row.cont { margin-top: 0; }
+.chat-row.mine { align-items: flex-end; }
+.chat-name { font-size: 12px; font-weight: 800; color: var(--c); margin: 0 0 3px 6px; }
+.chat-line { display: flex; align-items: flex-end; gap: 6px; max-width: 82%; }
+.chat-row.mine .chat-line { flex-direction: row-reverse; }
+.chat-bubble { padding: 9px 13px; border-radius: 18px 18px 18px 6px; background: var(--surface); border: 1.5px solid var(--cs); font-size: 14.5px; line-height: 1.5; min-width: 0; }
+.chat-row.mine .chat-bubble { background: var(--pink); border-color: var(--pink); color: var(--pink-ink); border-radius: 18px 18px 6px 18px; }
+.chat-row:not(.mine) .chat-bubble { border-left: 4px solid var(--c); }
+.chat-bubble.has-photo { padding: 4px; }
+.chat-bubble.has-photo .chat-text { padding: 6px 8px 4px; }
+.chat-text { white-space: pre-wrap; word-break: break-word; }
+.chat-photo { display: block; width: min(240px, 62vw); max-height: 340px; object-fit: cover; border-radius: 14px; background: var(--surface-2); cursor: zoom-in; }
+.chat-photo.broken { min-height: 60px; }
+.chat-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 10.5px; color: var(--muted); white-space: nowrap; gap: 2px; }
+.chat-row:not(.mine) .chat-meta { align-items: flex-start; }
+.chat-del { border: 0; background: none; padding: 0; color: var(--muted); font-size: 10.5px; text-decoration: underline; opacity: 0; }
+.chat-row.mine:hover .chat-del, .chat-row.mine:focus-within .chat-del { opacity: 1; }
+@media (hover: none) { .chat-del { opacity: .7; } }
+.chat-bar { display: flex; align-items: flex-end; gap: 8px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1.5px solid var(--line); }
+.chat-cam { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 19px; padding: 0; }
+.chat-input { flex: 1; min-height: 42px; max-height: 120px; resize: none; padding: 10px 14px; border-radius: 21px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--fg); font: inherit; font-size: 15px; line-height: 1.4; }
+.chat-input:focus { outline: none; border-color: var(--pink); }
+.chat-send { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 0; background: var(--pink); color: var(--pink-ink); font-size: 20px; font-weight: 800; padding: 0; }
+.chat-who { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: var(--bg); text-align: center; }
+.chat-who .big { font-family: var(--f-display); font-size: 24px; }
+.chat-who p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; max-width: 300px; }
+.chat-who-btns { display: flex; gap: 10px; }
+.chat-who-btns .pick { height: 48px; padding: 0 22px; font-size: 16px; }
+.photoview { position: absolute; inset: 0; z-index: 3; background: rgba(0,0,0,.88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+.photoview img { max-width: 100%; max-height: calc(100% - 70px); object-fit: contain; border-radius: 8px; }
+.pv-bar { display: flex; gap: 10px; }
+.pv-bar .btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--fg); }
 .install-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; line-height: 1.6; }
 .install-steps .k { display: inline-block; padding: 0 8px; border-radius: 8px; background: var(--pink-soft); color: var(--pink); font-weight: 700; }
 
@@ -551,6 +602,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         <span class="sub">로미네 가족</span>
       </h1>
       <button class="installbtn" id="installBtn" hidden>📲 앱으로 설치</button>
+      <button class="chatbtn" id="chatBtn" hidden aria-label="가족톡 열기">💬 가족톡<span class="badge" id="chatBadge" hidden></span></button>
       <div class="monthnav">
         <button class="iconbtn" id="prev" aria-label="이전 달">‹</button>
         <button class="textbtn" id="todayBtn">오늘</button>
@@ -2212,6 +2264,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     renderBudget();
     renderAssets();
     $("fab").hidden = !state.canWrite;
+    $("chatBtn").hidden = !state.canWrite;
   }
 
   // ---------- 편집 창 ----------
@@ -2384,7 +2437,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         state.loaded = true; state.canWrite = true;
         const t = new Date();
         if (state.storage === "missing" || state.storage === "error") { setStatus("⚠ 저장소(DB)가 연결되지 않았어요. 지금은 저장이 안 돼요. Vercel의 Storage에서 Upstash를 rom-calendar에 연결하고 다시 배포해 주세요.", true); renderAll(); return; }
-        loadNaver();
+        loadNaver(); loadChat();
         setStatus(`가족 일정 ${state.events.length}개 · 고정비 ${state.fixed.length}개 · 지출 ${state.expenses.length}건 · ${pad(t.getHours())}:${pad(t.getMinutes())} 기준 · 가족이 바꾼 내용은 잠시 뒤 자동으로 보여요`);
         renderAll();
       } catch (e) {
@@ -2478,8 +2531,200 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
       el("div", { class: "actions" }, refreshBtn, el("span", { class: "spacer" }), el("button", { type: "button", class: "btn primary", onclick: close }, "닫기"))));
   }
 
+  // =====================================================================
+  // 가족톡: 아빠·엄마가 글과 사진을 주고받는 메신저 (/api/chat)
+  // =====================================================================
+  const chat = { list: [], sig: "", open: false, timer: null, photos: new Map(), root: null, pending: [] };
+  const ME_KEY = "rom.me", SEEN_KEY = "rom.chatSeen";
+  const chatMe = () => { const m = load(ME_KEY, "") || chat.meMem; return P[m] ? m : ""; };
+
+  function updateChatBadge() {
+    const seen = Number(load(SEEN_KEY, 0)) || 0, me = chatMe();
+    const n = chat.open ? 0 : chat.list.filter(m => m.at > seen && m.who !== me).length;
+    const b = $("chatBadge");
+    b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n);
+    $("chatBtn").setAttribute("aria-label", n ? `가족톡 열기, 새 메시지 ${n}개` : "가족톡 열기");
+  }
+  function markSeen() { const last = chat.list.length ? chat.list[chat.list.length - 1].at : 0; if (last) save(SEEN_KEY, last); updateChatBadge(); }
+
+  let chatBusy = null;
+  function loadChat() {
+    if (!familyKey) return Promise.resolve();
+    if (chatBusy) return chatBusy;
+    chatBusy = api("GET", null, null, "/api/chat").then(j => {
+      chat.list = (j.messages || []).filter(m => m && m.id && P[m.who]);
+      updateChatBadge();
+      if (chat.open) { renderChatList(); markSeen(); }
+    }).catch(e => {
+      if (e.status === 404) $("chatBtn").hidden = true; // 아직 배포 전
+    }).finally(() => { chatBusy = null; });
+    return chatBusy;
+  }
+
+  function photoURL(id) {
+    if (!chat.photos.has(id)) {
+      const p = fetch(`/api/chat?photo=${encodeURIComponent(id)}`, { headers: { "x-family-key": familyKey } })
+        .then(r => r.ok ? r.blob() : Promise.reject(new Error("photo"))).then(b => URL.createObjectURL(b));
+      p.catch(() => chat.photos.delete(id));
+      chat.photos.set(id, p);
+    }
+    return chat.photos.get(id);
+  }
+
+  // 사진 줄이기: 긴 쪽 1600px, jpeg. 서버 한도(약 650KB)보다 크면 더 줄인다.
+  async function shrinkPhoto(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("decode")); i.src = url; });
+      let max = 1600, q = 0.82;
+      for (let t = 0; t < 7; t++) {
+        const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        const data = c.toDataURL("image/jpeg", q);
+        if (data.length < 880000) return { data, w, h };
+        max = Math.round(max * 0.8); q = Math.max(0.6, q - 0.06);
+      }
+      throw new Error("big");
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  const hhmm = t => { const d = new Date(t), h = d.getHours(); return `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${pad(d.getMinutes())}`; };
+  const dayLabel = t => { const d = new Date(t); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`; };
+  const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+
+  function openPhotoViewer(src) {
+    const v = el("div", { class: "photoview", role: "dialog", "aria-label": "사진 크게 보기", onclick: e => { if (e.target === v || e.target.tagName === "IMG") v.remove(); } },
+      el("img", { src, alt: "가족톡 사진" }),
+      el("div", { class: "pv-bar" },
+        el("a", { class: "btn", href: src, download: `romdays-${Date.now()}.jpg` }, "저장"),
+        el("button", { type: "button", class: "btn primary", onclick: () => v.remove() }, "닫기")));
+    chat.root.append(v);
+  }
+
+  function renderChatList() {
+    if (!chat.root) return;
+    const box = chat.root.querySelector(".chat-list");
+    const items = chat.list.concat(chat.pending);
+    const sig = items.map(m => m.id + (m.sending ? "s" : "")).join(",") + "|" + chatMe();
+    if (sig === chat.sig) return;
+    chat.sig = sig;
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    const me = chatMe();
+    const kids = [];
+    let lastDay = "", lastWho = "", lastAt = 0;
+    if (!items.length) kids.push(el("div", { class: "chat-empty" }, el("div", { class: "big" }, "💬"), "아직 대화가 없어요.", el("br"), "첫 메시지나 로미 사진을 보내 볼까요?"));
+    for (const m of items) {
+      const dk = dayKey(m.at);
+      if (dk !== lastDay) { kids.push(el("div", { class: "chat-day" }, el("span", {}, dayLabel(m.at)))); lastDay = dk; lastWho = ""; }
+      const mine = m.who === me, p = P[m.who];
+      const cont = lastWho === m.who && m.at - lastAt < 3 * 60000;
+      lastWho = m.who; lastAt = m.at;
+      const bubbleKids = [];
+      if (m.photo || m.local) {
+        const ratio = m.w && m.h ? `${m.w} / ${m.h}` : "4 / 3";
+        const img = el("img", { class: "chat-photo", alt: `${p.name}가 보낸 사진`, style: `aspect-ratio:${ratio}` });
+        if (m.local) img.src = m.local;
+        else photoURL(m.photo).then(u => { img.src = u; img.onclick = () => openPhotoViewer(u); }).catch(() => { img.alt = "사진을 불러오지 못했어요"; img.classList.add("broken"); });
+        bubbleKids.push(img);
+      }
+      if (m.text) bubbleKids.push(el("div", { class: "chat-text" }, m.text));
+      const row = el("div", { class: "chat-row" + (mine ? " mine" : "") + (cont ? " cont" : ""), style: `--c:${p.c};--cs:${p.cs}` },
+        !mine && !cont ? el("div", { class: "chat-name" }, p.name) : null,
+        el("div", { class: "chat-line" },
+          el("div", { class: "chat-bubble" + (m.photo || m.local ? " has-photo" : "") }, bubbleKids),
+          el("div", { class: "chat-meta" },
+            m.sending ? "보내는 중…" : hhmm(m.at),
+            mine && !m.sending ? el("button", { type: "button", class: "chat-del", "aria-label": "이 메시지 지우기", onclick: () => deleteChat(m) }, "지우기") : null)));
+      kids.push(row);
+    }
+    box.replaceChildren(...kids);
+    if (nearBottom || chat.forceBottom) { box.scrollTop = box.scrollHeight; chat.forceBottom = false; }
+    // 사진이 늦게 뜨면 다시 맨 아래로
+    box.querySelectorAll("img.chat-photo").forEach(i => i.addEventListener("load", () => { if (chat.stick) box.scrollTop = box.scrollHeight; }, { once: true }));
+  }
+
+  async function deleteChat(m) {
+    if (!window.confirm("이 메시지를 지울까요? 가족 모두에게서 사라져요.")) return;
+    try { await api("DELETE", m.id, null, "/api/chat"); chat.list = chat.list.filter(x => x.id !== m.id); chat.sig = ""; renderChatList(); }
+    catch (e) { window.alert(e.message || "지우지 못했어요."); }
+  }
+
+  async function sendChat(body, local) {
+    const tmp = { id: "tmp" + Date.now() + Math.random(), who: chatMe(), at: Date.now(), sending: true, text: body.text || "", local, w: body.w, h: body.h };
+    chat.pending.push(tmp); chat.forceBottom = true; chat.sig = ""; renderChatList();
+    try {
+      const m = await api("POST", null, { who: chatMe(), ...body }, "/api/chat");
+      chat.list.push(m);
+      if (local && m.photo) chat.photos.set(m.photo, Promise.resolve(local)); // 방금 보낸 사진은 다시 받지 않는다
+      markSeen();
+    } catch (e) { window.alert(e.message || "보내지 못했어요. 인터넷 연결을 확인해 주세요."); }
+    finally { chat.pending = chat.pending.filter(x => x !== tmp); chat.sig = ""; chat.forceBottom = true; renderChatList(); }
+  }
+
+  function pickMe(after) {
+    const box = el("div", { class: "chat-who" },
+      el("div", { class: "big" }, "누가 쓰고 있어요?"),
+      el("p", {}, "이 기기에서 보내는 메시지에 이름이 붙어요. 나중에 위쪽 이름을 눌러 바꿀 수 있어요."),
+      el("div", { class: "chat-who-btns" }, PEOPLE.filter(p => p.id !== "romi").map(p =>
+        el("button", { type: "button", class: "pick", style: `--c:${p.c};--cs:${p.cs}`, onclick: () => { save(ME_KEY, p.id); chat.meMem = p.id; box.remove(); chat.sig = ""; after(); } },
+          el("span", { class: "dot" }), p.name))));
+    chat.root.querySelector(".chat-panel").append(box);
+  }
+
+  function openChat() {
+    if (!state.canWrite || chat.open) return;
+    chat.open = true; chat.sig = ""; chat.forceBottom = true;
+    const list = el("div", { class: "chat-list", "aria-live": "polite" });
+    list.addEventListener("scroll", () => { chat.stick = list.scrollHeight - list.scrollTop - list.clientHeight < 120; });
+    chat.stick = true;
+    const text = el("textarea", { class: "chat-input", rows: "1", maxlength: "2000", placeholder: "메시지 보내기", "aria-label": "메시지" });
+    const grow = () => { text.style.height = "auto"; text.style.height = Math.min(text.scrollHeight, 120) + "px"; };
+    text.addEventListener("input", grow);
+    const submit = () => { const t = text.value.trim(); if (!t) return; text.value = ""; grow(); sendChat({ text: t }); text.focus(); };
+    text.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer: fine)").matches) { e.preventDefault(); submit(); } });
+    const file = el("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
+    file.addEventListener("change", async () => {
+      const files = [...file.files].slice(0, 10); file.value = "";
+      for (const f of files) {
+        try { const s = await shrinkPhoto(f); await sendChat({ photo: s.data, w: s.w, h: s.h }, s.data); }
+        catch { window.alert("이 사진은 올릴 수 없어요. 다른 사진으로 해 볼까요?"); }
+      }
+    });
+    const whoBtn = el("button", { type: "button", class: "chat-me", onclick: () => pickMe(() => { updateWho(); renderChatList(); }) });
+    const updateWho = () => { const p = P[chatMe()]; whoBtn.replaceChildren(p ? `나: ${p.name} ▾` : "이름 고르기"); };
+    updateWho();
+    const close = () => {
+      chat.open = false; clearInterval(chat.timer); chat.root.remove(); chat.root = null;
+      document.removeEventListener("keydown", onKey); document.body.classList.remove("chat-on"); updateChatBadge();
+    };
+    const onKey = e => { if (e.key === "Escape") { const v = chat.root && chat.root.querySelector(".photoview"); if (v) v.remove(); else close(); } };
+    document.addEventListener("keydown", onKey);
+    chat.root = el("div", { class: "chat-wrap", role: "dialog", "aria-modal": "true", "aria-label": "가족톡", onclick: e => { if (e.target === chat.root) close(); } },
+      el("div", { class: "chat-panel" },
+        el("div", { class: "chat-head" },
+          el("button", { type: "button", class: "chat-x", "aria-label": "가족톡 닫기", onclick: close }, "‹"),
+          el("div", { class: "chat-title" }, el("b", {}, "가족톡"), el("small", {}, PEOPLE.filter(p => p.id !== "romi").map(p => p.name).join(" · "))),
+          whoBtn),
+        list,
+        el("form", { class: "chat-bar", onsubmit: e => { e.preventDefault(); submit(); } },
+          el("button", { type: "button", class: "chat-cam", "aria-label": "사진 보내기", onclick: () => file.click() }, "📷"),
+          file, text,
+          el("button", { type: "submit", class: "chat-send", "aria-label": "보내기" }, "↑"))));
+    document.body.append(chat.root); document.body.classList.add("chat-on");
+    renderChatList(); markSeen();
+    loadChat();
+    chat.timer = setInterval(() => { if (document.visibilityState === "visible") loadChat(); }, 6000);
+    if (!chatMe()) pickMe(() => { updateWho(); renderChatList(); text.focus(); });
+    else if (matchMedia("(pointer: fine)").matches) setTimeout(() => text.focus(), 50);
+  }
+  $("chatBtn").onclick = openChat;
+
   function logout() {
     familyKey = ""; save(KEY_STORE, "");
+    if (chat.open && chat.root) { chat.open = false; clearInterval(chat.timer); chat.root.remove(); chat.root = null; document.body.classList.remove("chat-on"); }
+    chat.list = []; chat.sig = "";
     state.naver = []; state.nvInfo = null; nvAt = 0;
     state.events = []; state.fixed = []; state.expenses = []; state.assets = []; state.canWrite = false; state.loaded = false;
     renderAll(); showLogin();

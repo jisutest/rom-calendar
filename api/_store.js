@@ -56,9 +56,13 @@ function memRedis([op, key, ...args]) {
     case "INCR": { const v = (mem.counters.get(key) || 0) + 1; mem.counters.set(key, v); return v; }
     case "EXPIRE": return 1;
     case "GET": return mem.counters.get(key) ?? null;
+    case "SET": mem.counters.set(key, args[0]); return "OK";
+    case "DEL": return mem.counters.delete(key) ? 1 : 0;
     default: throw new Error("unsupported " + op);
   }
 }
+// 가족 채팅처럼 정해진 모양이 아닌 저장에 쓴다
+export const redisCmd = cmd => redis(cmd);
 
 function makeStore(key) {
   return {
