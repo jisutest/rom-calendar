@@ -602,7 +602,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         <span class="sub">로미네 가족</span>
       </h1>
       <button class="installbtn" id="installBtn" hidden>📲 앱으로 설치</button>
-      <button class="chatbtn" id="chatBtn" hidden aria-label="가족톡 열기">💬 가족톡<span class="badge" id="chatBadge" hidden></span></button>
+      <button class="chatbtn" id="chatBtn" hidden aria-label="롬톡 열기">💬 롬톡<span class="badge" id="chatBadge" hidden></span></button>
       <div class="monthnav">
         <button class="iconbtn" id="prev" aria-label="이전 달">‹</button>
         <button class="textbtn" id="todayBtn">오늘</button>
@@ -2532,7 +2532,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
   }
 
   // =====================================================================
-  // 가족톡: 아빠·엄마가 글과 사진을 주고받는 메신저 (/api/chat)
+  // 롬톡: 아빠·엄마가 글과 사진을 주고받는 메신저 (/api/chat)
   // =====================================================================
   const chat = { list: [], sig: "", open: false, timer: null, photos: new Map(), root: null, pending: [] };
   const ME_KEY = "rom.me", SEEN_KEY = "rom.chatSeen";
@@ -2543,7 +2543,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     const n = chat.open ? 0 : chat.list.filter(m => m.at > seen && m.who !== me).length;
     const b = $("chatBadge");
     b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n);
-    $("chatBtn").setAttribute("aria-label", n ? `가족톡 열기, 새 메시지 ${n}개` : "가족톡 열기");
+    $("chatBtn").setAttribute("aria-label", n ? `롬톡 열기, 새 메시지 ${n}개` : "롬톡 열기");
   }
   function markSeen() { const last = chat.list.length ? chat.list[chat.list.length - 1].at : 0; if (last) save(SEEN_KEY, last); updateChatBadge(); }
 
@@ -2596,7 +2596,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
 
   function openPhotoViewer(src) {
     const v = el("div", { class: "photoview", role: "dialog", "aria-label": "사진 크게 보기", onclick: e => { if (e.target === v || e.target.tagName === "IMG") v.remove(); } },
-      el("img", { src, alt: "가족톡 사진" }),
+      el("img", { src, alt: "롬톡 사진" }),
       el("div", { class: "pv-bar" },
         el("a", { class: "btn", href: src, download: `romdays-${Date.now()}.jpg` }, "저장"),
         el("button", { type: "button", class: "btn primary", onclick: () => v.remove() }, "닫기")));
@@ -2701,11 +2701,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     };
     const onKey = e => { if (e.key === "Escape") { const v = chat.root && chat.root.querySelector(".photoview"); if (v) v.remove(); else close(); } };
     document.addEventListener("keydown", onKey);
-    chat.root = el("div", { class: "chat-wrap", role: "dialog", "aria-modal": "true", "aria-label": "가족톡", onclick: e => { if (e.target === chat.root) close(); } },
+    chat.root = el("div", { class: "chat-wrap", role: "dialog", "aria-modal": "true", "aria-label": "롬톡", onclick: e => { if (e.target === chat.root) close(); } },
       el("div", { class: "chat-panel" },
         el("div", { class: "chat-head" },
-          el("button", { type: "button", class: "chat-x", "aria-label": "가족톡 닫기", onclick: close }, "‹"),
-          el("div", { class: "chat-title" }, el("b", {}, "가족톡"), el("small", {}, PEOPLE.filter(p => p.id !== "romi").map(p => p.name).join(" · "))),
+          el("button", { type: "button", class: "chat-x", "aria-label": "롬톡 닫기", onclick: close }, "‹"),
+          el("div", { class: "chat-title" }, el("b", {}, "롬톡"), el("small", {}, PEOPLE.filter(p => p.id !== "romi").map(p => p.name).join(" · "))),
           whoBtn),
         list,
         el("form", { class: "chat-bar", onsubmit: e => { e.preventDefault(); submit(); } },
