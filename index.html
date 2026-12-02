@@ -563,6 +563,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
 .drop-ic { font-size: 28px; line-height: 1; }
 #imp-text { height: 120px; }
 @media (max-width: 560px) { .drop { flex-basis: 100%; min-height: 90px; } }
+.imp-card { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.imp-card[hidden] { display: none; }
+.imp-card .field { margin: 0; }
+.imp-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; flex: 1; min-width: 220px; }
+.imp-check input { width: 18px; height: 18px; margin: 0; flex: none; }
+.imp-detail { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.imp-detail summary { cursor: pointer; }
+.imp-detail pre { margin: 4px 0 0; font: inherit; white-space: pre-wrap; max-height: 180px; overflow: auto; }
 .imp-sum { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .imp-sum b { color: var(--fg); font-variant-numeric: tabular-nums; }
 .warn { color: var(--red) !important; }
@@ -1552,19 +1560,24 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
   }
 
   const CAT_HINTS = [
-    ["육아·로미", /육아|로미|기저귀|분유|이유식|아기|유아|베이비|키즈|장난감|어린이집|유치원/],
-    ["의료", /병원|의원|약국|의료|치과|한의원|소아과|검진/],
-    ["식비", /식비|식당|외식|음식|마트|장보기|배달|카페|커피|스타벅스|투썸|이디야|메가커피|빽다방|파리바게뜨|뚜레쥬르|맥도날드|버거킹|베이커리|빵|편의점|이마트|홈플러스|롯데마트|코스트코|배민|배달의민족|쿠팡이츠|요기요|식료품/],
-    ["교통·차량", /교통|주유|택시|버스|지하철|주차|톨게이트|하이패스|차량|정비|기차|ktx|srt|카카오T/i],
-    ["구독", /구독|넷플릭스|유튜브|디즈니|왓챠|티빙|웨이브|멜론|스포티파이|와우|ott|애플|icloud/i],
-    ["통신", /통신|휴대폰|핸드폰|인터넷|skt|sk텔레콤|lgu|유플러스|올레/i],
-    ["보험", /보험/],
-    ["주거·관리비", /관리비|월세|전기|가스|수도|주거|난방/],
+    // '○○병원점 커피', '병원 주차장'처럼 다른 낱말이 섞인 가게를 먼저 가른다
+    ["식비", /커피|카페(?!24)|디저트|베이커리/],
+    ["교통·차량", /주차|파킹/],
+    ["경조사", /기프트|꽃집|플라워|화환/],
+    ["생활용품", /쇼핑몰|인터넷상거래/],
+    ["육아·로미", /육아|로미|마더케이|기저귀|분유|이유식|아기|유아|베이비|키즈|장난감|어린이집|유치원/],
+    ["의료", /병원|의원|약국|의료|치과|한의원|소아과|소아청소년과|내과|이비인후과|피부과|안과|검진/],
+    ["식비", /식비|식당|외식|음식|마트|장보기|배달|스타벅스|투썸|이디야|메가커피|메가엠지씨|빽다방|파리바게뜨|뚜레쥬르|맥도날드|버거킹|빵|편의점|이마트|홈플러스|롯데마트|코스트코|배민|배달의민족|쿠팡이츠|요기요|식료품|컬리|초록마을|정육|반찬|수산|청과|어묵|프레시웨이|비지에프|bgf|gs25|세븐일레븐|장터|상회|한살림|생협|국밥|치킨|피자|분식/],
+    ["교통·차량", /교통|주유|택시|버스|지하철|톨게이트|하이패스|차량|정비|기차|코레일|ktx|srt|카카오T|티머니/i],
+    ["구독", /구독|정기과금|넷플릭스|유튜브|디즈니|왓챠|티빙|웨이브|멜론|스포티파이|와우|ott|애플|apple|icloud|genspark|openai|chatgpt|claude/i],
+    ["통신", /통신|휴대폰|핸드폰|인터넷(?!쇼핑|상거래)|skt|sk텔레콤|텔레콤|lgu|lg\s?u\+|유플러스|올레|kt\b/i],
+    ["보험", /보험|해상/],
+    ["주거·관리비", /관리비|월세|전기|가스|수도|주거|난방|도시가스|대성에너지|코웨이|렌탈/],
     ["교육", /교육|학원|도서|서점|책|수업|강의|교보/],
     ["경조사", /경조|축의|부의|조의|선물/],
     ["대출·이자", /대출|이자|상환/],
     ["용돈", /용돈/],
-    ["생활용품", /생활|다이소|올리브영|쇼핑|용품|세제|잡화|쿠팡|11번가|지마켓|네이버페이/],
+    ["생활용품", /생활|다이소|올리브영|쇼핑|용품|세제|잡화|쿠팡|11번가|지마켓|네이버페이|무신사|에이블리|지그재그|29cm|나이키|헤네스|h&m|자라|유니클로|의류/i],
   ];
   function guessCat(...texts) {
     for (const t of texts) { const v = String(t || "").trim(); if (CATS.includes(v)) return v; }
@@ -1726,6 +1739,67 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     return it;
   }
 
+  // ----- 카드 명세서(보안메일을 열어 전체 복사한 글) 읽기 -----
+  // 줄 모양: 이용일자 ⇥ 가맹점 ⇥ 이용금액 ⇥ 할부기간 ⇥ 회차 ⇥ 이번 달 원금 ⇥ 수수료 ⇥ …
+  const CARD_CO = /(하나|현대|삼성|신한|KB국민|국민|롯데|우리|비씨|BC|NH농협|농협|씨티|IBK기업)카드/;
+  function cleanMerchant(s) {
+    const raw = String(s || "");
+    s = raw.replace(/\[[^\]]*\]\([^)]*\)/g, "").trim() || raw.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").trim();
+    const parts = s.split("_").map(x => x.trim()).filter(x => x && !/^\d+$/.test(x));
+    s = (parts[0] || s).replace(/주식회사|유한회사|\(주\)|㈜/g, " ").replace(/\s+\S+점$/, "").replace(/\s+/g, " ").trim();
+    return s.slice(0, 40);
+  }
+  function parseCardStatement(text) {
+    const lines = String(text || "").split(/\r?\n/);
+    const isRow = l => /^\s*\d{1,2}\/\d{1,2}\s*\t/.test(l);
+    if (!lines.some(l => /카드소계|이용가맹점|결제하실\s*금액|결제계좌/.test(l)) || lines.filter(isRow).length < 1) return null;
+    const coM = String(text).match(CARD_CO);
+    const company = coM ? coM[0].replace(/^KB국민/, "국민") : "카드";
+    const num = v => { const a = parseAmount(String(v || "").trim()); return Number.isFinite(a) ? a : 0; };
+    const tx = []; let card = "", total = null;
+    for (const line of lines) {
+      if (/해외이용내역|연회비\s*청구/.test(line)) break; // 아래쪽 안내 표는 위 내역과 겹친다
+      const flat = line.replace(/\s+/g, "");
+      if (/이용금액합계|^합계/.test(flat)) { const c = line.split("\t").map(x => x.trim()); total = num(c[4]) + num(c[5]); continue; }
+      const h = line.match(/고객님_\s*(.+?)\s*_\s*결제계좌/);
+      if (h) { card = h[1].replace(/\s*(VISA|MASTER|JCB|LOCAL|AMEX|UPI|BC|UNION\w*)\s*\d*$/i, "").trim(); continue; }
+      if (!isRow(line)) continue;
+      const c = line.split("\t").map(x => x.trim());
+      const [mm, dd] = c[0].split("/").map(Number);
+      const used = num(c[2]);
+      const months = num(c[3]), turn = num(c[4]);
+      const amount = c.length >= 7 && String(c[5]).trim() !== "" ? num(c[5]) + num(c[6]) : used;
+      tx.push({ m: mm, d: dd, raw: c[1], name: cleanMerchant(c[1]), card, used, amount, inst: months > 1 ? { months, turn } : null });
+    }
+    return tx.length ? { company, tx, total } : null;
+  }
+  // 명세서 → 미리보기 줄. sum: 카드사·분류별 한 줄로 합치기, pay: 결제일 {y,m,d}
+  function cardItems(st, sum, pay) {
+    const src = t => `${pad(t.m)}/${pad(t.d)} ${t.raw} ${won(t.amount)}`;
+    const yearOf = t => (t.m > pay.m ? pay.y - 1 : pay.y);
+    const withCat = st.tx.map(t => ({ ...t, cat: guessCat(t.raw, t.name) }));
+    if (!sum) return withCat.map(t => buildItem({
+      date: t.inst ? pay : { y: yearOf(t), m: t.m, d: t.d }, // 할부는 이번 달 결제일에
+      amount: t.amount, category: t.cat, who: [],
+      name: t.name + (t.inst ? ` 할부 ${t.inst.turn}/${t.inst.months}` : ""), memo: "",
+    }, "expense", [src(t)]));
+    const groups = new Map();
+    for (const t of withCat) {
+      if (!(t.amount > 0)) continue;
+      const g = groups.get(t.cat) || { cat: t.cat, amount: 0, list: [] };
+      g.amount += t.amount; g.list.push(t); groups.set(t.cat, g);
+    }
+    return [...groups.values()].sort((a, b) => b.amount - a.amount).map(g => {
+      const top = [...new Map(g.list.slice().sort((a, b) => b.amount - a.amount).map(t => [t.name, t])).keys()].slice(0, 3);
+      const it = buildItem({
+        date: pay, amount: g.amount, category: g.cat, who: [],
+        name: `${st.company} ${pay.m}월`, memo: `${top.join("·")}${g.list.length > top.length ? " 등" : ""} ${g.list.length}건`,
+      }, "expense", [`${g.cat} ${g.list.length}건`]);
+      it.detail = g.list.map(t => `${pad(t.m)}/${pad(t.d)} ${t.name} ${won(t.amount)}`).join("\n");
+      return it;
+    });
+  }
+
   function downloadTemplate() {
     const csv = [
       "구분,날짜,항목,금액,분류,사람,메모",
@@ -1786,16 +1860,35 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     const drop = el("label", { class: "drop", for: "imp-file" },
       el("span", { class: "drop-ic", "aria-hidden": "true" }, "📄"),
       el("span", {}, el("b", {}, "엑셀·CSV 파일 고르기"), el("br"), el("small", {}, "여기로 끌어다 놓아도 돼요")));
-    const text = el("textarea", { id: "imp-text", rows: "5", placeholder: "엑셀에서 복사해서 붙여넣거나, 한 줄에 하나씩 적어 주세요.\n예) 11/3 마트 장보기 52,000 식비\n예) 매월 25일 아파트 관리비 23만 고정" });
+    const text = el("textarea", { id: "imp-text", rows: "5", placeholder: "카드 명세서(보안메일)를 열어 전체 복사(Ctrl+A, Ctrl+C)해서 붙여넣거나,\n엑셀에서 복사해서 붙여넣거나, 한 줄에 하나씩 적어 주세요.\n예) 11/3 마트 장보기 52,000 식비\n예) 매월 25일 아파트 관리비 23만 고정" });
     const mode = el("select", { id: "imp-mode" },
       el("option", { value: "auto" }, "알아서 나누기 (고정비·변동 지출)"),
       el("option", { value: "expense" }, "모두 변동 지출로"),
       el("option", { value: "fixed" }, "모두 고정비로"));
     const preview = el("div", { class: "imp-prev" });
     const goBtn = el("button", { type: "button", class: "btn primary", disabled: true }, "올리기");
+    // 카드 명세서를 붙여넣었을 때만 보이는 칸
+    const today = new Date();
+    const payIn = el("input", { type: "date", id: "imp-pay", value: `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}` });
+    const sumCb = el("input", { type: "checkbox", id: "imp-sum", checked: true });
+    const cardBox = el("div", { class: "imp-card", hidden: true },
+      el("label", { class: "imp-check" }, sumCb, el("span", {}, el("b", {}, "월 요약으로 합치기"), " — 분류별로 한 줄씩 (식비 얼마, 의료 얼마…)")),
+      el("div", { class: "field" }, el("label", { for: "imp-pay" }, "이번 달 결제일"), payIn));
 
     const reparse = () => {
       err.textContent = "";
+      const st = !rows && text.value.trim() ? parseCardStatement(text.value) : null;
+      cardBox.hidden = !st;
+      if (st) {
+        const [py, pm, pd] = (payIn.value || "").split("-").map(Number);
+        const pay = py ? { y: py, m: pm, d: pd, hasYear: true } : { y: NOW_Y, m: NOW_M, d: 1, hasYear: true };
+        items = cardItems(st, sumCb.checked, pay);
+        items.forEach(i => { i.card = true; });
+        const billed = st.tx.reduce((a, t) => a + t.amount, 0);
+        const check = st.total == null ? "" : st.total === billed ? " · 명세서 합계와 딱 맞아요" : ` · 명세서 합계 ${won(st.total)}와 ${won(Math.abs(st.total - billed))} 차이가 있어요`;
+        info.textContent = `${st.company} 명세서를 읽었어요 · ${st.tx.length}건 · 이번 달 결제 ${won(billed)}${check}. 할부는 이번 달에 내는 금액만 넣어요.`;
+        renderPrev(); return;
+      }
       const src = rows || (text.value.trim() ? textToRows(text.value) : null);
       if (!src) { items = []; renderPrev(); return; }
       const r = rowsToItems(src, mode.value);
@@ -1824,6 +1917,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
             cb.addEventListener("change", () => { it.use = cb.checked; renderPrev(); });
             const kindBtn = el("button", { type: "button", class: "ds-tag" + (it.kind === "fixed" ? " fixed" : ""), title: "눌러서 고정비/변동 지출 바꾸기", disabled: !it.ok && !it.body },
               it.kind === "fixed" ? "고정" : "변동");
+            if (it.card) kindBtn.disabled = true;
             kindBtn.addEventListener("click", () => {
               const idxAt = items.indexOf(it);
               const src = rows || textToRows(text.value);
@@ -1835,7 +1929,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
             return el("tr", { class: it.ok ? (it.use ? "" : "off") : "bad" },
               el("td", {}, cb), el("td", {}, kindBtn), el("td", { class: "nowrap" }, when),
               el("td", { class: "imp-name" }, it.ok ? (it.kind === "fixed" ? b.name : b.memo || "–") : el("span", { class: "src" }, it.src || "(빈 줄)"),
-                it.why ? el("small", { class: it.ok ? "" : "warn" }, it.why) : null),
+                it.why ? el("small", { class: it.ok ? "" : "warn" }, it.why) : null,
+                it.detail ? el("details", { class: "imp-detail" }, el("summary", {}, "내역 보기"), el("pre", {}, it.detail)) : null),
               el("td", { class: "nowrap" }, it.ok ? b.category : ""), el("td", { class: "num-c nowrap" }, it.ok ? won(b.amount) : ""));
           })))),
         items.length > SHOW ? el("div", { class: "fx-sub" }, `미리보기는 ${SHOW}줄까지만 보여요. 나머지 ${items.length - SHOW}줄도 함께 올라가요.`) : null].filter(Boolean));
@@ -1871,6 +1966,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     let tmr = 0;
     text.addEventListener("input", () => { rows = null; fileName = ""; fileIn.value = ""; clearTimeout(tmr); tmr = setTimeout(reparse, 250); });
     mode.addEventListener("change", reparse);
+    sumCb.addEventListener("change", reparse);
+    payIn.addEventListener("change", reparse);
 
     goBtn.addEventListener("click", async () => {
       const use = items.filter(i => i.use);
@@ -1897,7 +1994,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
           el("div", { class: "presets" },
             el("button", { type: "button", class: "preset", onclick: openImportHelp }, "올리는 방법"),
             el("button", { type: "button", class: "preset", onclick: downloadTemplate }, "엑셀 양식 받기")))),
-      info, preview, err,
+      cardBox, info, preview, err,
       el("div", { class: "actions" }, el("span", { class: "spacer" }), el("button", { type: "button", class: "btn", onclick: close }, "닫기"), goBtn)));
   }
 
