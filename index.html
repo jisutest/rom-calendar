@@ -961,9 +961,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
       el("button", { class: "chip", "aria-pressed": String(!!state.hol.kr), style: "--c:var(--red)", onclick: toggle(state.hol, "kr", "rom.hol") }, el("span", { class: "dot" }), "한국 공휴일"),
       el("button", { class: "chip", "aria-pressed": String(!!state.hol.jp), style: "--c:var(--red)", onclick: toggle(state.hol, "jp", "rom.hol") }, el("span", { class: "dot" }), "일본 공휴일"),
       el("button", { class: "chip", "aria-pressed": String(!!state.hol.off), style: "--c:var(--both)", title: "아빠·엄마 회사 쉬는 날 비교", onclick: toggle(state.hol, "off", "rom.hol") }, el("span", { class: "dot" }), "쉬는 날 비교"),
-      state.nvInfo && state.nvInfo.configured
-        ? el("button", { class: "chip", "aria-pressed": String(!!state.hol.nv), style: "--c:var(--nv)", onclick: toggle(state.hol, "nv", "rom.hol") }, el("span", { class: "dot" }), "네이버")
-        : null,
+      ...(state.nvInfo && state.nvInfo.configured ? [
+        el("button", { class: "chip", "aria-pressed": String(!!state.hol.nv), style: "--c:var(--nv)", onclick: toggle(state.hol, "nv", "rom.hol") }, el("span", { class: "dot" }), "네이버")] : []),
     );
   }
 
@@ -2631,12 +2630,47 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
 
   function updateChatBadge() {
     const seen = Number(load(SEEN_KEY, 0)) || 0, me = chatMe();
-    const n = chat.open ? 0 : chat.list.filter(m => m.at > seen && m.who !== me).length;
+    const unread = chat.list.filter(m => m.at > seen && m.who !== me).length;
+    const n = chat.open ? 0 : unread;
     const b = $("chatBadge");
     b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n);
     $("chatBtn").setAttribute("aria-label", n ? `롬톡 열기, 새 메시지 ${n}개` : "롬톡 열기");
+    setFavDot(unread > 0);
   }
-  function markSeen() { const last = chat.list.length ? chat.list[chat.list.length - 1].at : 0; if (last) save(SEEN_KEY, last); updateChatBadge(); }
+  // 브라우저 탭 아이콘(파비콘)에 빨간 점: 안 읽은 메시지가 있을 때
+  const favLink = document.querySelector('link[rel="icon"]');
+  const FAV_SRC = favLink ? favLink.getAttribute("href") : "";
+  let favDot = null, favDotURL = "";
+  function setFavDot(on) {
+    if (!favLink || on === favDot) return;
+    favDot = on;
+    if (!on) { favLink.href = FAV_SRC; return; }
+    if (favDotURL) { favLink.href = favDotURL; return; }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 64;
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0, 64, 64);
+        g.beginPath(); g.arc(50, 14, 13, 0, Math.PI * 2);
+        g.fillStyle = "#e5322d"; g.fill();
+        g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke();
+        favDotURL = c.toDataURL("image/png");
+        if (favDot) favLink.href = favDotURL;
+      } catch {}
+    };
+    img.src = FAV_SRC;
+  }
+  // 화면을 실제로 보고 있을 때만 '읽음'으로 친다 (다른 탭·창에 있으면 점이 남는다)
+  const looking = () => document.visibilityState === "visible" && document.hasFocus();
+  function markSeen() {
+    const last = chat.list.length ? chat.list[chat.list.length - 1].at : 0;
+    if (last && chat.open && looking()) save(SEEN_KEY, last);
+    updateChatBadge();
+  }
+  window.addEventListener("focus", () => { if (chat.open) markSeen(); });
+  // 탭이 뒤에 있어도 1분마다 새 메시지 확인 (점 표시용)
+  setInterval(() => { if (familyKey && !looking()) loadChat(); }, 60000);
 
   let chatBusy = null;
   function loadChat() {
@@ -2902,7 +2936,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
   function logout() {
     familyKey = ""; save(KEY_STORE, "");
     if (chat.open && chat.root) { chat.open = false; clearInterval(chat.timer); chat.root.remove(); chat.root = null; document.body.classList.remove("chat-on"); }
-    chat.list = []; chat.sig = "";
+    chat.list = []; chat.sig = ""; setFavDot(false);
     state.naver = []; state.nvInfo = null; nvAt = 0;
     state.events = []; state.fixed = []; state.expenses = []; state.assets = []; state.canWrite = false; state.loaded = false;
     renderAll(); showLogin();
