@@ -239,30 +239,32 @@ body.talk-only > *:not(.chat-wrap):not(#modalRoot) { visibility: hidden; }
 .chat-wrap:not(.xl) .chat-head { border-bottom: 0; padding-inline: 14px; }
 .chat-wrap:not(.xl) .chat-title b { font-size: 16px; }
 .chat-wrap:not(.xl) .chat-list { padding: 8px max(16px, calc((100% - 760px) / 2)) 28px; gap: 0; }
-.chat-wrap:not(.xl) .chat-day { justify-content: center; margin: 24px 0 6px; }
+.chat-wrap:not(.xl) .chat-day { justify-content: center; margin: 16px 0 4px; }
 .chat-wrap:not(.xl) .chat-day span { font-size: 12px; font-weight: 600; }
-.chat-wrap:not(.xl) .chat-row { margin-top: 20px; }
-.chat-wrap:not(.xl) .chat-row.cont { margin-top: 8px; }
+.chat-wrap:not(.xl) .chat-row { position: relative; margin-top: 12px; }
+.chat-wrap:not(.xl) .chat-row.cont { margin-top: 2px; }
+.chat-wrap:not(.xl) .chat-meta.quiet { display: none; }
+.chat-wrap:not(.xl) .chat-row.mine:hover .chat-meta.quiet { display: flex; }
 .chat-wrap:not(.xl) .chat-row.mine { align-items: flex-end; }
-.chat-wrap:not(.xl) .chat-name { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--q-fg); font-size: 14px; font-weight: 700; }
+.chat-wrap:not(.xl) .chat-name { position: absolute; left: 0; top: 1px; margin: 0; }
 .chat-wrap:not(.xl) .chat-row.mine .chat-name { display: none; }
-.chat-av { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--q-fg); color: var(--q-bg); font-size: 12.5px; font-weight: 700; }
-.chat-wrap:not(.xl) .chat-line { flex-direction: column; align-items: stretch; gap: 5px; max-width: 100%; }
-.chat-wrap:not(.xl) .chat-row:not(.mine) .chat-line { padding-left: 34px; }
+.chat-av { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--q-fg); color: var(--q-bg); font-size: 10.5px; font-weight: 700; }
+.chat-wrap:not(.xl) .chat-line { flex-direction: column; align-items: stretch; gap: 1px; max-width: 100%; }
+.chat-wrap:not(.xl) .chat-row:not(.mine) .chat-line { padding-left: 28px; }
 .chat-wrap:not(.xl) .chat-row.mine .chat-line { align-items: flex-end; max-width: min(80%, 600px); }
-.chat-wrap:not(.xl) .chat-bubble { padding: 0; color: var(--q-fg); font-size: 15.5px; line-height: 1.7; }
-.chat-wrap:not(.xl) .chat-row.mine .chat-bubble { padding: 10px 16px; border-radius: 20px; background: var(--q-bg2); }
+.chat-wrap:not(.xl) .chat-bubble { padding: 0; color: var(--q-fg); font-size: 14px; line-height: 1.55; }
+.chat-wrap:not(.xl) .chat-row.mine .chat-bubble { padding: 5px 12px; border-radius: 14px; background: var(--q-bg2); }
 .chat-wrap:not(.xl) .chat-row.mine .chat-bubble.has-photo { padding: 0; background: none; display: flex; flex-direction: column; align-items: flex-end; }
-.chat-wrap:not(.xl) .chat-bubble.has-photo .chat-text { padding: 8px 0 0; }
-.chat-wrap:not(.xl) .chat-row.mine .chat-bubble.has-photo .chat-text { margin-top: 6px; padding: 10px 16px; border-radius: 20px; background: var(--q-bg2); }
+.chat-wrap:not(.xl) .chat-bubble.has-photo .chat-text { padding: 4px 0 0; }
+.chat-wrap:not(.xl) .chat-row.mine .chat-bubble.has-photo .chat-text { margin-top: 4px; padding: 5px 12px; border-radius: 14px; background: var(--q-bg2); }
 .chat-wrap:not(.xl) .chat-photo { width: min(300px, 70vw); max-height: 380px; border-radius: 14px; filter: none; }
-.chat-wrap:not(.xl) .chat-meta { gap: 8px; font-size: 11.5px; opacity: 1; }
+.chat-wrap:not(.xl) .chat-meta { gap: 8px; font-size: 11px; opacity: 1; }
 .chat-wrap:not(.xl) .chat-row.mine .chat-meta { padding-right: 8px; }
 .chat-wrap:not(.xl) .chat-empty { font-size: 14px; }
 .chat-wrap:not(.xl) .chat-empty .big { display: block; margin-bottom: 8px; color: var(--q-fg); font-size: 24px; font-weight: 700; }
 .chat-wrap:not(.xl) .chat-bar { align-self: center; width: min(760px, calc(100% - 24px)); margin: 0 0 calc(14px + env(safe-area-inset-bottom)); padding: 7px 7px 7px 8px; align-items: flex-end; gap: 4px; border: 1px solid var(--q-line); border-radius: 26px; background: var(--q-bg); box-shadow: 0 6px 22px -8px rgba(0,0,0,.18); }
 .chat-wrap:not(.xl) .chat-bar:focus-within { border-color: var(--q-muted); }
-.chat-wrap:not(.xl) .chat-input { padding: 8px 6px; border: 0; border-radius: 0; background: transparent; font-size: 15.5px; }
+.chat-wrap:not(.xl) .chat-input { padding: 7px 6px; border: 0; border-radius: 0; background: transparent; font-size: 14px; }
 .chat-wrap:not(.xl) .chat-cam { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--q-muted); font-size: 20px; filter: none; opacity: 1; }
 .chat-wrap:not(.xl) .chat-cam:hover { background: var(--q-bg2); }
 .chat-wrap:not(.xl) .chat-send { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--q-fg); color: var(--q-bg); font-size: 18px; }
@@ -2926,8 +2928,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     const kids = [];
     let lastDay = "", lastWho = "", lastAt = 0;
     if (!items.length) kids.push(el("div", { class: "chat-empty" }, el("div", { class: "big" }, "오늘은 어떤 이야기를 해 볼까요?"), "첫 메시지나 로미 사진을 보내 보세요."));
-    for (const m of items) {
+    items.forEach((m, i) => {
       const dk = dayKey(m.at);
+      // 같은 사람이 3분 안에 이어 보낸 묶음은 마지막 메시지에만 시간을 보인다
+      const nx = items[i + 1];
+      const groupEnd = !nx || nx.who !== m.who || nx.at - m.at >= 3 * 60000 || dayKey(nx.at) !== dk;
       if (dk !== lastDay) { kids.push(el("div", { class: "chat-day" }, el("span", {}, dayLabel(m.at)))); lastDay = dk; lastWho = ""; }
       const mine = m.who === me, p = P[m.who];
       const cont = lastWho === m.who && m.at - lastAt < 3 * 60000;
@@ -2945,11 +2950,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         !cont ? el("div", { class: "chat-name" }, el("span", { class: "chat-av" }, tag(m.who))) : null,
         el("div", { class: "chat-line" },
           el("div", { class: "chat-bubble" + (m.photo || m.local ? " has-photo" : "") }, bubbleKids),
-          el("div", { class: "chat-meta" },
-            m.sending ? "보내는 중…" : hhmm(m.at),
+          el("div", { class: "chat-meta" + (groupEnd || m.sending ? "" : " quiet"), title: hhmm(m.at) },
+            m.sending ? "보내는 중…" : groupEnd ? hhmm(m.at) : null,
             mine && !m.sending ? el("button", { type: "button", class: "chat-del", "aria-label": "이 메시지 지우기", onclick: () => deleteChat(m) }, "지우기") : null)));
       kids.push(row);
-    }
+    });
     box.replaceChildren(...kids);
     if (nearBottom || chat.forceBottom) { box.scrollTop = box.scrollHeight; chat.forceBottom = false; }
     // 사진이 늦게 뜨면 다시 맨 아래로
