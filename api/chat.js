@@ -2,12 +2,14 @@
 //   GET  /api/chat              최근 메시지 (오래된 것부터)
 //   GET  /api/chat?photo=ID     사진 (jpeg)
 //   POST /api/chat              { who, text, photo: "data:image/jpeg;base64,..." , w, h }
-//   DELETE /api/chat?id=ID      메시지(와 사진) 지우기
+//   POST /api/chat?read=1       { who, at }  여기까지 읽었어요 (읽음 표시용)
+//   DELETE /api/chat?id=ID     메시지(와 사진) 지우기
 // 사진은 화면에서 줄여서(긴 쪽 1600px, jpeg) 보내고, Redis에 메시지와 따로 저장한다.
 import { randomUUID } from "node:crypto";
 import { checkAuth, send, redisCmd } from "./_store.js";
 
 const KEY = "rom:chat";
+const READ = "rom:chatread"; // who -> last read message time
 const PHOTO = id => `rom:photo:${id}`;
 const WHO = ["dad", "mom", "romi"];
 const SHOW = 400;          // 한 번에 보내는 최근 메시지 수
@@ -48,7 +50,20 @@ export default async function handler(req, res) {
 
     if (req.method === "GET") {
       const all = await allMessages();
-      return send(res, 200, { messages: all.slice(-SHOW), total: all.length });
+      const flat = (await redisCmd(["HGETALL", READ])) || [];
+      const reads = {};
+      for (let i = 0; i < flat.length; i += 2) if (WHO.includes(flat[i])) reads[flat[i]] = Number(flat[i + 1]) || 0;
+      return send(res, 200, { messages: all.slice(-SHOW), total: all.length, reads });
+    }
+
+    if (req.method === "POST" && q.get("read")) {
+      const b = await readJson(req, 2000);
+      const who = b && WHO.includes(b.who) ? b.who : null;
+      const at = Math.min(Date.now() + 60_000, Math.max(0, Math.round(Number(b && b.at)) || 0));
+      if (!who || !at) return send(res, 400, { error: "invalid" });
+      const prev = Number(await redisCmd(["HGET", READ, who])) || 0;
+      if (at > prev) await redisCmd(["HSET", READ, who, String(at)]);
+      return send(res, 200, { who, at: Math.max(at, prev) });
     }
 
     if (req.method === "POST") {

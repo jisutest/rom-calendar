@@ -244,7 +244,14 @@ body.talk-only > *:not(.chat-wrap):not(#modalRoot) { visibility: hidden; }
 .chat-wrap:not(.xl) .chat-row { position: relative; margin-top: 12px; }
 .chat-wrap:not(.xl) .chat-row.cont { margin-top: 2px; }
 .chat-wrap:not(.xl) .chat-meta.quiet { display: none; }
-.chat-wrap:not(.xl) .chat-row.mine:hover .chat-meta.quiet { display: flex; }
+.chat-wrap:not(.xl) .chat-row.mine:hover .chat-meta.quiet:has(.chat-del) { display: flex; }
+/* 내가 이어 보낸 글은 한 말풍선 안에 줄로 쌓는다. 지우기는 그 줄에 마우스를 올리면 말풍선 왼쪽에 */
+.chat-wrap:not(.xl) .chat-seg { position: relative; }
+.chat-wrap:not(.xl) .chat-seg + .chat-seg { margin-top: 3px; }
+.chat-wrap:not(.xl) .chat-row.mine .chat-seg .chat-del { display: none; position: absolute; right: calc(100% + 18px); top: 50%; transform: translateY(-50%); white-space: nowrap; }
+.chat-wrap:not(.xl) .chat-row.mine .chat-seg:hover .chat-del { display: inline; }
+@media (hover: none) { .chat-wrap:not(.xl) .chat-row.mine .chat-seg:last-child .chat-del { display: inline; } }
+.chat-read { font-weight: 700; }
 .chat-wrap:not(.xl) .chat-row.mine { align-items: flex-end; }
 .chat-wrap:not(.xl) .chat-name { position: absolute; left: 0; top: 1px; margin: 0; }
 .chat-wrap:not(.xl) .chat-row.mine .chat-name { display: none; }
@@ -2797,7 +2804,15 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
   const looking = () => document.visibilityState === "visible" && document.hasFocus();
   function markSeen() {
     const last = chat.list.length ? chat.list[chat.list.length - 1].at : 0;
-    if (last && chat.open && looking()) save(SEEN_KEY, last);
+    if (last && chat.open && looking()) {
+      save(SEEN_KEY, last);
+      // 상대에게 '읽음'이 보이도록 서버에도 알린다
+      const me = chatMe();
+      if (me && last > (chat.readSent || 0) && last > ((chat.reads || {})[me] || 0)) {
+        chat.readSent = last;
+        api("POST", null, { who: me, at: last }, "/api/chat?read=1").catch(() => { chat.readSent = 0; });
+      }
+    }
     updateChatBadge();
   }
   window.addEventListener("focus", () => { if (chat.open) markSeen(); });
@@ -2810,6 +2825,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     if (chatBusy) return chatBusy;
     chatBusy = api("GET", null, null, "/api/chat").then(j => {
       chat.list = (j.messages || []).filter(m => m && m.id && P[m.who]);
+      chat.reads = j.reads && typeof j.reads === "object" ? j.reads : {};
       updateChatBadge();
       if (chat.open) { renderChatList(); markSeen(); }
     }).catch(e => {
@@ -2919,14 +2935,21 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
     if (!chat.root) return;
     const box = chat.root.querySelector(".chat-list");
     const items = chat.list.concat(chat.pending);
-    const sig = items.map(m => m.id + (m.sending ? "s" : "")).join(",") + "|" + chatMe() + "|" + (chat.xl ? "x" : "");
+    const me = chatMe();
+    // 읽음: 다른 가족이 읽은 시각까지의 내 마지막 메시지에 '읽음'을 붙인다
+    const readAt = Math.max(0, ...Object.entries(chat.reads || {}).filter(([w]) => w !== me).map(([, t]) => Number(t) || 0));
+    let readId = "";
+    for (const m of chat.list) if (m.who === me && m.at <= readAt) readId = m.id;
+    const sig = items.map(m => m.id + (m.sending ? "s" : "")).join(",") + "|" + me + "|" + (chat.xl ? "x" : "") + "|" + readId;
     if (sig === chat.sig) return;
     chat.sig = sig;
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
-    const me = chatMe();
     if (chat.xl) { renderChatSheet(box, items, me, nearBottom); return; }
     const kids = [];
-    let lastDay = "", lastWho = "", lastAt = 0;
+    let lastDay = "", lastWho = "", lastAt = 0, open = null; // open: 이어 붙일 수 있는 내 글 말풍선
+    const metaOf = (m, groupEnd, isRead) => [
+      "chat-meta" + (groupEnd || m.sending || isRead ? "" : " quiet"),
+      m.sending ? ["보내는 중…"] : [isRead ? el("span", { class: "chat-read" }, "읽음") : null, groupEnd ? hhmm(m.at) : null]];
     if (!items.length) kids.push(el("div", { class: "chat-empty" }, el("div", { class: "big" }, "오늘은 어떤 이야기를 해 볼까요?"), "첫 메시지나 로미 사진을 보내 보세요."));
     items.forEach((m, i) => {
       const dk = dayKey(m.at);
@@ -2937,6 +2960,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
       const mine = m.who === me, p = P[m.who];
       const cont = lastWho === m.who && m.at - lastAt < 3 * 60000;
       lastWho = m.who; lastAt = m.at;
+      const isRead = m.id === readId;
+      // 내가 이어 보낸 글은 한 말풍선으로 묶는다 (사진·보내는 중·읽음 경계에서는 끊는다)
+      const segDel = mine && !m.sending ? el("button", { type: "button", class: "chat-del", "aria-label": "이 메시지 지우기", onclick: () => deleteChat(m) }, "지우기") : null;
+      const textOnly = mine && m.text && !m.photo && !m.local;
+      if (textOnly && cont && open && open.sending === !!m.sending) {
+        open.bubble.append(el("div", { class: "chat-text chat-seg" }, linkify(m.text), segDel));
+        const [cls, mk] = metaOf(m, groupEnd, isRead);
+        open.meta.className = cls; open.meta.title = hhmm(m.at); open.meta.replaceChildren(...mk.filter(Boolean));
+        if (isRead) open = null;
+        return;
+      }
+      if (textOnly) {
+        const bubble = el("div", { class: "chat-bubble" }, el("div", { class: "chat-text chat-seg" }, linkify(m.text), segDel));
+        const [cls, mk] = metaOf(m, groupEnd, isRead);
+        const meta = el("div", { class: cls, title: hhmm(m.at) }, mk);
+        kids.push(el("div", { class: "chat-row mine" + (cont ? " cont" : ""), style: `--c:${p.c};--cs:${p.cs}` }, el("div", { class: "chat-line" }, bubble, meta)));
+        open = isRead ? null : { bubble, meta, sending: !!m.sending };
+        return;
+      }
+      open = null;
       const bubbleKids = [];
       if (m.photo || m.local) {
         const ratio = m.w && m.h ? `${m.w} / ${m.h}` : "4 / 3";
@@ -2950,9 +2993,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--pink); outline: 
         !cont ? el("div", { class: "chat-name" }, el("span", { class: "chat-av" }, tag(m.who))) : null,
         el("div", { class: "chat-line" },
           el("div", { class: "chat-bubble" + (m.photo || m.local ? " has-photo" : "") }, bubbleKids),
-          el("div", { class: "chat-meta" + (groupEnd || m.sending ? "" : " quiet"), title: hhmm(m.at) },
-            m.sending ? "보내는 중…" : groupEnd ? hhmm(m.at) : null,
-            mine && !m.sending ? el("button", { type: "button", class: "chat-del", "aria-label": "이 메시지 지우기", onclick: () => deleteChat(m) }, "지우기") : null)));
+          el("div", { class: metaOf(m, groupEnd, isRead)[0], title: hhmm(m.at) }, metaOf(m, groupEnd, isRead)[1], segDel)));
       kids.push(row);
     });
     box.replaceChildren(...kids);
